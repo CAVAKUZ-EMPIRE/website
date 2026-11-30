@@ -202,6 +202,7 @@ function App() {
   const [videoPlaying, setVideoPlaying] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const serviceListRef = useRef<HTMLDivElement>(null)
+  const projectNavigationRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const serviceList = serviceListRef.current
@@ -247,6 +248,17 @@ function App() {
 
     return () => window.clearInterval(intervalId)
   }, [activeProjectIndex, carouselFocused, carouselHovered, carouselPaused, prefersReducedMotion, videoPlaying])
+
+  useEffect(() => {
+    const navigation = projectNavigationRef.current
+    const activeThumbnail = navigation?.querySelector<HTMLButtonElement>('[aria-current="true"]')
+    if (!navigation || !activeThumbnail) return
+
+    navigation.scrollTo({
+      left: activeThumbnail.getBoundingClientRect().left - navigation.getBoundingClientRect().left + navigation.scrollLeft - (navigation.clientWidth - activeThumbnail.clientWidth) / 2,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
+  }, [activeProjectIndex, prefersReducedMotion])
 
   return (
     <div
@@ -373,11 +385,17 @@ function App() {
                 </article>
               ))}
             </div>
-            <div className="project-carousel-controls">
-              <div className="project-carousel-pagination" role="group" aria-label="Choose a featured project">
+            <div className="project-carousel-browser">
+              <div className="project-carousel-browser-heading">
+                <span>Browse the projects</span>
+                <span className="project-carousel-count" aria-live="polite">
+                  <strong>{String(activeProjectIndex + 1).padStart(2, '0')}</strong> / {String(projects.length).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="project-carousel-pagination" role="group" aria-label="Choose a project" ref={projectNavigationRef}>
                 {projects.map((project, index) => (
                   <button
-                    className={`project-carousel-dot${index === activeProjectIndex ? ' is-active' : ''}`}
+                    className={`project-carousel-thumbnail${index === activeProjectIndex ? ' is-active' : ''}`}
                     type="button"
                     key={project.number}
                     aria-label={`Show project ${index + 1}: ${project.name}`}
@@ -386,17 +404,27 @@ function App() {
                       setVideoPlaying(false)
                       setActiveProjectIndex(index)
                     }}
-                  />
+                  >
+                    <span className="project-thumbnail-image">
+                      <img src={project.image} alt="" loading="lazy" />
+                      {project.video && <span className="project-thumbnail-play" aria-hidden="true">▶</span>}
+                    </span>
+                    <span className="project-thumbnail-copy">
+                      <strong>{project.name}</strong>
+                      <span>{project.category}</span>
+                    </span>
+                    <span className="project-thumbnail-number">{project.number}</span>
+                  </button>
                 ))}
-                <span className="project-carousel-count" aria-hidden="true">
-                  <strong>{String(activeProjectIndex + 1).padStart(2, '0')}</strong> / {String(projects.length).padStart(2, '0')}
-                </span>
               </div>
+            </div>
+            <div className="project-carousel-controls">
               <div className="project-carousel-actions">
                 <button
                   className="project-carousel-toggle"
                   type="button"
                   aria-label={carouselPaused ? 'Resume automatic slideshow' : 'Pause automatic slideshow'}
+                  aria-pressed={carouselPaused}
                   onClick={() => setCarouselPaused((paused) => !paused)}
                 >
                   <span aria-hidden="true">{carouselPaused ? '▶' : 'Ⅱ'}</span>
