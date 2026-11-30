@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { COLORS } from '../constants/color'
 import './App.css'
-import work1 from '/images/our-work/work1.webp'
-import work2 from '/images/our-work/work2.webp'
-import work3 from '/images/our-work/work3.webp'
 
 //services images
 import service5 from '/images/services/services5.jpeg'
@@ -18,30 +15,88 @@ import service6 from '/images/services/services10.jpeg'
 
 
 
+// Add or edit portfolio entries here; keep project media in public/images/projects.
 const projects = [
   {
     number: '01',
-    category: 'Brand identity · Print',
-    name: 'Good things grow here.',
-    image: work1,
-    alt: 'A thoughtfully arranged collection of printed notebooks and stationery',
-    className: 'project-card--stationery',
+    category: 'Custom bags · Corporate branding',
+    name: 'A brand on the move.',
+    image: '/images/projects/proj1.jpeg',
+    video: '/images/projects/video/vid-proj1.mp4',
+    alt: 'Black DelloYds backpack with a custom branded logo',
   },
   {
     number: '02',
-    category: 'Packaging · Art direction',
-    name: 'A little more flavour.',
-    image: work2,
-    alt: 'Colorful beverage packaging arranged as a product campaign',
-    className: 'project-card--packaging',
+    category: 'Drinkware · Product branding',
+    name: 'Everyday, made personal.',
+    image: '/images/projects/proj2.jpeg',
+    video: '/images/projects/video/vid-proj2.mp4',
+    alt: 'Personalized green DelloYds bottle held in front of engraving equipment',
   },
   {
     number: '03',
-    category: 'Campaign · Large format',
-    name: 'Out there. Everywhere.',
-    image: work3,
-    alt: 'Colorful graphic design and printed campaign artwork',
-    className: 'project-card--campaign',
+    category: 'Corporate gifts · Packaging',
+    name: 'A gift set with a lasting impression.',
+    image: '/images/projects/proj3.jpeg',
+    video: '/images/projects/video/vid-proj3.mp4',
+    alt: 'Orange branded corporate gift box with a bottle, pen and notebook',
+  },
+  {
+    number: '04',
+    category: 'Apparel · Textile branding',
+    name: 'Wear your message.',
+    image: '/images/projects/proj4.jpeg',
+    alt: 'Black hoodie printed with green custom graphics and lettering',
+  },
+  {
+    number: '05',
+    category: 'Custom apparel · Family shirts',
+    name: 'Made for the whole family.',
+    image: '/images/projects/proj5.jpeg',
+    alt: 'A family wearing custom red and white printed T-shirts',
+  },
+  {
+    number: '06',
+    category: 'Apparel · Custom printing',
+    name: 'Print that makes its mark.',
+    image: '/images/projects/proj6.jpeg',
+    alt: 'Close-up of black and blue garments with orange custom prints',
+  },
+  {
+    number: '07',
+    category: 'Apparel · Custom printing',
+    name: 'Print that makes its mark.',
+    image: '/images/projects/proj7.jpeg',
+    alt: 'Close-up of black and blue garments with orange custom prints',
+  },
+  {
+    number: '08',
+    category: 'Apparel · Custom printing',
+    name: 'Print that makes its mark.',
+    image: '/images/projects/proj8.jpeg',
+    alt: 'Close-up of black and blue garments with orange custom prints',
+  },
+  {
+    number: '09',
+    category: 'Apparel · Custom printing',
+    name: 'Print that makes its mark.',
+    image: '/images/projects/proj9.jpeg',
+    alt: 'Close-up of black and blue garments with orange custom prints',
+  },
+  {
+    number: '10',
+    category: 'Apparel · Custom printing',
+    name: 'Print that makes its mark.',
+    image: '/images/projects/proj10.jpeg',
+    video: '/images/projects/video/vid-proj4.mp4',
+    alt: 'video of black and blue garments with orange custom prints',
+  },
+  {
+    number: '11',
+    category: 'Apparel · Custom printing',
+    name: 'Print that makes its mark.',
+    image: '/images/projects/proj11.jpeg',
+    alt: 'Close-up of black and blue garments with orange custom prints',
   },
 ]
 
@@ -144,6 +199,7 @@ function App() {
   const [carouselPaused, setCarouselPaused] = useState(false)
   const [carouselHovered, setCarouselHovered] = useState(false)
   const [carouselFocused, setCarouselFocused] = useState(false)
+  const [videoPlaying, setVideoPlaying] = useState(false)
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
   const serviceListRef = useRef<HTMLDivElement>(null)
 
@@ -181,7 +237,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (prefersReducedMotion || carouselPaused || carouselHovered || carouselFocused) return
+    if (prefersReducedMotion || carouselPaused || carouselHovered || carouselFocused || videoPlaying) return
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -190,7 +246,7 @@ function App() {
     }, carouselInterval)
 
     return () => window.clearInterval(intervalId)
-  }, [activeProjectIndex, carouselFocused, carouselHovered, carouselPaused, prefersReducedMotion])
+  }, [activeProjectIndex, carouselFocused, carouselHovered, carouselPaused, prefersReducedMotion, videoPlaying])
 
   return (
     <div
@@ -263,7 +319,7 @@ function App() {
               <p className="eyebrow"><span className="eyebrow-dot" /> A closer look at our work</p>
               <h2 id="work-title">Selected<br /><span>projects.</span></h2>
             </div>
-            <p className="section-intro">Thoughtful stationery, packaging that pops and graphics that get noticed — this is the kind of energy we bring to a brief.</p>
+            <p className="section-intro">Branded gifts, custom apparel and printed pieces made for real people, teams and businesses.</p>
           </div>
           <div
             className="project-carousel"
@@ -281,27 +337,40 @@ function App() {
           >
             <div
               className="project-carousel-stage"
-              aria-live={carouselPaused || carouselHovered || carouselFocused || prefersReducedMotion ? 'polite' : 'off'}
+              aria-live={carouselPaused || carouselHovered || carouselFocused || prefersReducedMotion || videoPlaying ? 'polite' : 'off'}
             >
               {projects.map((project, index) => index === activeProjectIndex && (
-                <a
-                  className={`project-card ${project.className}`}
-                  href="#contact"
+                <article
+                  className={`project-card${project.video ? ' project-card--video' : ''}`}
                   key={project.number}
                   aria-label={`Project ${index + 1} of ${projects.length}: ${project.name}. Contact us about your project.`}
                 >
                   <div className="project-image-wrap">
-                    <img src={project.image} alt={project.alt} />
-                    <span className="project-number">{project.number} / 03</span>
+                    {project.video ? (
+                      <video
+                        src={project.video}
+                        poster={project.image}
+                        controls
+                        playsInline
+                        preload="none"
+                        aria-label={`Project video: ${project.name}`}
+                        onPlay={() => setVideoPlaying(true)}
+                        onPause={() => setVideoPlaying(false)}
+                        onEnded={() => setVideoPlaying(false)}
+                      />
+                    ) : (
+                      <img src={project.image} alt={project.alt} loading="lazy" />
+                    )}
+                    <span className="project-number">{project.number} / {String(projects.length).padStart(2, '0')}</span>
                     <span className="project-arrow"><ArrowIcon diagonal /></span>
                   </div>
                   <div className="project-meta">
-                    <span className="project-meta-index">SELECTED WORK — {project.number} / 03</span>
+                    <span className="project-meta-index">SELECTED WORK — {project.number} / {String(projects.length).padStart(2, '0')}</span>
                     <span className="project-meta-category">{project.category}</span>
                     <h3 className="project-meta-title">{project.name}</h3>
-                    <span className="project-meta-link">Let’s make something <ArrowIcon diagonal /></span>
+                    <a className="project-meta-link" href="#contact">Let’s make something <ArrowIcon diagonal /></a>
                   </div>
-                </a>
+                </article>
               ))}
             </div>
             <div className="project-carousel-controls">
@@ -313,7 +382,10 @@ function App() {
                     key={project.number}
                     aria-label={`Show project ${index + 1}: ${project.name}`}
                     aria-current={index === activeProjectIndex ? 'true' : undefined}
-                    onClick={() => setActiveProjectIndex(index)}
+                    onClick={() => {
+                      setVideoPlaying(false)
+                      setActiveProjectIndex(index)
+                    }}
                   />
                 ))}
                 <span className="project-carousel-count" aria-hidden="true">
@@ -334,7 +406,10 @@ function App() {
                   className="project-carousel-arrow project-carousel-previous"
                   type="button"
                   aria-label="Previous project"
-                  onClick={() => setActiveProjectIndex((currentIndex) => (currentIndex - 1 + projects.length) % projects.length)}
+                  onClick={() => {
+                    setVideoPlaying(false)
+                    setActiveProjectIndex((currentIndex) => (currentIndex - 1 + projects.length) % projects.length)
+                  }}
                 >
                   <ArrowIcon />
                 </button>
@@ -342,7 +417,10 @@ function App() {
                   className="project-carousel-arrow"
                   type="button"
                   aria-label="Next project"
-                  onClick={() => setActiveProjectIndex((currentIndex) => (currentIndex + 1) % projects.length)}
+                  onClick={() => {
+                    setVideoPlaying(false)
+                    setActiveProjectIndex((currentIndex) => (currentIndex + 1) % projects.length)
+                  }}
                 >
                   <ArrowIcon />
                 </button>
